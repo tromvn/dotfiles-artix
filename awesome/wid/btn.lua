@@ -15,17 +15,17 @@ return function(on, cmd_on, off, cmd_off, a)
       margins = dpi(a),
     },
     fg = beautiful.pri,
-    bg = beautiful.fg..'0d',
+    bg = (beautiful.fg or beautiful.fg_normal)..'0d',
     shape = help.rrect(beautiful.br),
     widget = wibox.container.background,
   }
 
   wid:connect_signal('mouse::enter', function ()
-    wid.bg = beautiful.fg..'1a'
+    wid.bg = (beautiful.fg or beautiful.fg_normal)..'1a'
   end)
 
   wid:connect_signal('mouse::leave', function ()
-    wid.bg = beautiful.fg..'0d'
+    wid.bg = (beautiful.fg or beautiful.fg_normal)..'0d'
   end)
 
   if off ~= nil then
@@ -38,7 +38,7 @@ return function(on, cmd_on, off, cmd_off, a)
         status = true
       else
         wid:get_children_by_id("wid")[1].markup = off
-        wid.fg = beautiful.fg2
+        wid.fg = beautiful.fg2 or beautiful.fg_normal
         status = false
       end
     end

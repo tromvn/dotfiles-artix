@@ -97,15 +97,32 @@ user = "greeter"
 
 ```sh
 #!/bin/sh
+
+# DBus session (necesario para gvfs, thunar, udisks2)
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
     eval "$(dbus-launch --sh-syntax --exit-with-session)"
 fi
-setxkbmap latam   # ajusta a tu layout de teclado
+
+# Teclado latam
+setxkbmap latam
+
+# PipeWire
 pipewire &
 pipewire-pulse &
 wireplumber &
+
+# applets
 blueman-applet &
+
+# Monitor setup
+~/.config/awesome/setup_monitors.sh &
 sleep 1
+
+# API KEY's exports
+. ~/.config/env/secrets.sh
+
+# Awesome
+trap '~/crash-logs/capture.sh' EXIT
 exec awesome
 ```
 
@@ -113,11 +130,9 @@ exec awesome
 
 ```bash
 mkdir -p ~/crash-logs
-cp crash-logs/capture.sh ~/crash-logs/
+cp -r crash-logs ~/crash-logs
 chmod +x ~/crash-logs/capture.sh
 ```
-
-Agrega al final de tu `.xinitrc`, justo después de `exec awesome`, una trampa que lo ejecute al terminar la sesión (ver sección de notas post-instalación para el porqué).
 
 ## Notas importantes post-instalación
 
@@ -135,7 +150,7 @@ Cierra sesión y vuelve a entrar para que el cambio de grupo tome efecto.
 **syslog:** Artix con OpenRC no trae syslog por defecto. Sin él, `/var/log/messages` no existe.
 
 ```bash
-paru -S syslog-ng
+paru -S syslog-ng syslog-ng-openrc # Script para /etc/init.d/
 sudo rc-service syslog-ng start
 sudo rc-update add syslog-ng default
 ```
@@ -204,6 +219,25 @@ compression-algorithm = zstd
 ```
 
 **Consideración sobre polling vs eventos:** si vas a extender esta configuración con nuevos widgets de estado (batería, red, dispositivos), prioriza escuchar señales D-Bus o usar comandos de larga duración con `awful.spawn.with_line_callback` en lugar de temporizadores que relanzan procesos cada N segundos. El polling agresivo de D-Bus (especialmente hacia BlueZ) fue la causa raíz de caídas de sesión intermitentes en este equipo — ver `awesome/signal/` para los patrones ya implementados (bluetooth, volumen, brillo, red).
+
+## Notas: migración a Lua 5.5 (jul 2026)
+
+Tras un conflicto de paquetes Lua (pkgbuild corrupto + limpieza de paquetes vía luarocks), `awesome-git` quedó compilado contra **Lua 5.5**, que rompió dos cosas de la config y reveló otras:
+
+1. **Sintaxis — variables de bucle inmutables:** en Lua ≥5.4 no se puede asignar a la variable de un `for`. `modules/bling/layout/init.lua` hacía `p = p:gsub(...)` dentro del bucle → error `attempt to assign to const variable 'p'`. Fix: `local clean_p = p:gsub(...)`. (La copia en `bling/layout/` ya estaba corregida; se replicó el mismo fix.)
+
+2. **API de GC eliminada:** `rc.lua` usaba `collectgarbage('setpause', 110)` y `collectgarbage('setstepmul', 1000)`, opciones removidas en Lua 5.5. Al fallar en la última línea, awesome cargaba toda la config y luego **caía silenciosamente al config default** (`/etc/xdg/awesome/rc.lua`), produciendo la UI híbrida (wibar default + barra/dashboard propios). Fix: `collectgarbage("incremental", 110, 1000)` — mismos parámetros, API moderna. Diagnóstico: `awesome-client 'return awesome.startup_errors'`.
+
+3. **Fallbacks defensivos de tema:** varios widgets concatenaban `beautiful.fg`/`beautiful.fg2` sin verificar; bajo el tema default (que no define `fg`), cualquier `mouse::enter` crasheaba con `attempt to concatenate a nil value (field 'fg')`. Se añadieron fallbacks (`beautiful.fg or beautiful.fg_normal`, etc.) en `wid/hover.lua`, `wid/btn.lua`, `helpers/misc.lua` (font_name, accent) y `client.lua` (border_focus/normal → border_color).
+
+Herramientas útiles para debuggear:
+
+- `luac5.5 -p archivo.lua` — chequeo de sintaxis contra la versión que corre (los 211 `.lua` deben pasar limpios).
+- `awesome -k` — solo **parsea**, no ejecuta la config.
+- `awesome-client 'return ...'` — evaluar en la instancia viva (p. ej. `beautiful.fg`, `awesome.conffile`, `awesome.startup_errors`).
+- `awesome.conffile` — confirma qué config cargó la sesión actual.
+
+**Ojo:** `theme/theme.lua` (tema completo viejo) define variables (accent, font_name, white, black, widget_bg, wibar_bg…) que **no** existen en el tema activo (`theme/init.lua`). El código que las usa (`ui/panels/`, `ui/popups/`, `configuration/`, `modules/window_switcher`, `modules/exit-screen`) no está en la cadena de arranque actual; si se conecta a `rc.lua`, crasheará por `beautiful.<var>` nil.
 
 ## Problemas conocidos
 

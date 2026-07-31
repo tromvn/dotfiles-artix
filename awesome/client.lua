@@ -7,8 +7,8 @@ client.connect_signal('button::press', function(c)
   dashboard.visible = false; menu:hide();
 end)
 
-client.connect_signal("focus", function(c) c.border_color = beautiful.border_focus end)
-client.connect_signal("unfocus", function(c) c.border_color = beautiful.border_normal end)
+client.connect_signal("focus", function(c) c.border_color = beautiful.border_focus or beautiful.border_color end)
+client.connect_signal("unfocus", function(c) c.border_color = beautiful.border_normal or beautiful.border_color end)
 
 -- Rounded Corners
 client.connect_signal("manage", function (c)

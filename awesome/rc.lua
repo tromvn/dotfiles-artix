@@ -79,5 +79,4 @@ awful.spawn.with_shell('killall mpDris2; mpDris2 &')
 awful.spawn.with_shell('mpd &')
 
 -- Garbage Collection
-collectgarbage('setpause', 110)
-collectgarbage('setstepmul', 1000)
+collectgarbage("incremental", 110, 1000)
