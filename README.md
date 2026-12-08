@@ -53,18 +53,14 @@ sudo pacman -S lua-lgi
 
 ## Instalación
 
-**1. Clona el repositorio con submodules:**
+**1. Clona el repositorio:**
 
 ```bash
-git clone --recurse-submodules https://github.com/tromvn/dotfiles-artix.git
+git clone https://github.com/tromvn/dotfiles-artix.git
 cd dotfiles-artix
 ```
 
-Si ya lo clonaste sin `--recurse-submodules`:
-
-```bash
-git submodule update --init --recursive
-```
+> **Nota:** `awesome/bling/` está vendorizado (no es un submódulo) porque upstream no mantiene compatibilidad con Lua 5.4+, donde las variables de un `for` genérico son `const`. El fix está aplicado y versionado aquí.
 
 **2. Copia la configuración de awesome:**
 
@@ -174,6 +170,13 @@ for z in /sys/class/thermal/thermal_zone*/temp; do echo "$z: $(cat $z)"; done
 
 Compara los valores con la salida de `sensors` (busca `coretemp`) y ajusta la ruta en `awesome/signals.lua` si es necesario.
 
+**Configuración de picom y rofi fuera del repo:** picom y rofi se configuran desde `~/.config/picom/picom.conf` y `~/.config/rofi/config.rasi`, que **no** están versionados aquí (el repo sólo cubre `awesome/`). No los copies al repo sin revisarlo: son archivos con muchísimos comentarios de ejemplo y picom aborta con `FATAL ERROR ... syntax error` si una sola línea está mal formada. Para comprobar que parsean:
+
+```bash
+picom --backend glx --config ~/.config/picom/picom.conf   # si no imprime nada, OK
+rofi -config ~/.config/rofi/config.rasi -dump-config > /dev/null
+```
+
 **Capturas de pantalla:** se usa `maim + satty` (atajo `Print`; `Shift+Print` copia al portapapeles con `xclip`). La captura interactiva se abre con `maim -s -m 10 -f png | satty --filename=-`, tanto desde el atajo como desde el botón de la wibar. Flameshot v14 (Qt6) tiene un bug conocido que hace timeout indefinido en X11 sin compositor ([issue en GitHub](https://github.com/flameshot-org/flameshot/issues/4639)), por lo que se descartó del autostart. El script `awesome/utilities/screensht` (autor original) se conserva como utilidad independiente por si prefieres volver a él.
 
 ## Wibar
@@ -238,7 +241,9 @@ compression-algorithm = zstd
 
 Tras un conflicto de paquetes Lua (pkgbuild corrupto + limpieza de paquetes vía luarocks), `awesome-git` quedó compilado contra **Lua 5.5**, que rompió dos cosas de la config y reveló otras:
 
-1. **Sintaxis — variables de bucle inmutables:** en Lua ≥5.4 no se puede asignar a la variable de un `for`. `modules/bling/layout/init.lua` hacía `p = p:gsub(...)` dentro del bucle → error `attempt to assign to const variable 'p'`. Fix: `local clean_p = p:gsub(...)`. (La copia en `bling/layout/` ya estaba corregida; se replicó el mismo fix.)
+1. **Sintaxis — variables de bucle inmutables:** en Lua ≥5.4 no se puede asignar a la variable de un `for`. `bling/layout/init.lua` hacía `p = p:gsub(...)` dentro del bucle → error `attempt to assign to const variable 'p'`. Fix: `local clean_p = p:gsub(...)`.
+
+   > **Este bug volvió a aparecer en dic 2026** al sincronizar el repo con `~/.config/awesome`: `awesome/bling/` era un *submódulo* y al copiarlo se sobrescribió la copia local ya corregida con la versión rota de upstream. Por eso `awesome/bling/` está **vendorizado** (ficheros normales versionados aquí, sin `.gitmodules`): el fix ya no puede perderse al sincronizar. Es el único punto de `bling/` incompatible con Lua 5.4+; el resto del árbol pasa `luac5.5 -p` limpio.
 
 2. **API de GC eliminada:** `rc.lua` usaba `collectgarbage('setpause', 110)` y `collectgarbage('setstepmul', 1000)`, opciones removidas en Lua 5.5. Al fallar en la última línea, awesome cargaba toda la config y luego **caía silenciosamente al config default** (`/etc/xdg/awesome/rc.lua`), produciendo la UI híbrida (wibar default + barra/dashboard propios). Fix: `collectgarbage("incremental", 110, 1000)` — mismos parámetros, API moderna. Diagnóstico: `awesome-client 'return awesome.startup_errors'`.
 
@@ -246,10 +251,11 @@ Tras un conflicto de paquetes Lua (pkgbuild corrupto + limpieza de paquetes vía
 
 Herramientas útiles para debuggear:
 
-- `luac5.5 -p archivo.lua` — chequeo de sintaxis contra la versión que corre (los 211 `.lua` deben pasar limpios).
-- `awesome -k` — solo **parsea**, no ejecuta la config.
+- `luac5.5 -p archivo.lua` — chequeo de sintaxis contra la versión que corre (los 81 `.lua` deben pasar limpios).
+- `awesome -k` — solo **parsea**, no ejecuta la config: **da OK incluso con un error en tiempo de ejecución** (p. ej. el bug de `bling/` de arriba). No sirve como validación.
 - `awesome-client 'return ...'` — evaluar en la instancia viva (p. ej. `beautiful.fg`, `awesome.conffile`, `awesome.startup_errors`).
-- `awesome.conffile` — confirma qué config cargó la sesión actual.
+- `awesome.conffile` — confirma qué config cargó la sesión actual. Si devuelve `/etc/xdg/awesome/rc.lua`, awesome **cayó al config del sistema**: hubo un error al cargar el rc.lua del usuario.
+- Validación real sin tocar la sesión: `Xvfb :99 -screen 0 1600x900x24 &` y luego `DISPLAY=:99 awesome -c ~/.config/awesome/rc.lua`. Si el proceso sigue vivo y no aparece el `myawesomemenu` del config stock, la carga es correcta.
 
 **Ojo:** `theme/theme.lua` (tema completo viejo) define variables (accent, font_name, white, black, widget_bg, wibar_bg…) que **no** existen en el tema activo (`theme/init.lua`). El código que las usa (`ui/panels/`, `ui/popups/`, `configuration/`, `modules/window_switcher`, `modules/exit-screen`) no está en la cadena de arranque actual; si se conecta a `rc.lua`, crasheará por `beautiful.<var>` nil.
 
