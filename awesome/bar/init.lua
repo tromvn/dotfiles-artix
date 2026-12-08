@@ -1,7 +1,12 @@
 local sys = require("bar.sys")
 local oth = require("bar.oth")
 
-local sys = wibox.widget {
+-- Altura común de todos los "chips" de la wibar (buscador, captura,
+-- indicadores y reloj). Todo se centra verticalmente dentro de la barra.
+local CHIP = oth.chip
+
+-- Indicadores (wifi / bluetooth / volumen) + reloj
+local indicators = wibox.widget {
   {
     {
       {
@@ -17,19 +22,18 @@ local sys = wibox.widget {
     },
     left = dpi(2),
     right = dpi(2),
-    bottom = dpi(10),
-    top = dpi(10),
-    widget = wibox.container.margin
+    widget = wibox.container.margin,
   },
   shape = help.rrect(beautiful.br),
   bg = beautiful.bg2,
+  forced_height = CHIP,
   widget = wibox.container.background,
 }
 
+-- Botón de captura
 local opt = wibox.widget {
   {
     oth.scr,
-    -- oth.col,
     spacing = dpi(10),
     layout = wibox.layout.fixed.horizontal,
   },
@@ -38,20 +42,20 @@ local opt = wibox.widget {
   widget = wibox.container.background,
 }
 
-sys:buttons(gears.table.join(
+indicators:buttons(gears.table.join(
   awful.button({}, 1, function ()
     dashboard.toggle()
   end)
 ))
 
-require('wid.hover')(sys)
+require('wid.hover')(indicators)
 
 awful.screen.connect_for_each_screen(function(s)
   local wibar = awful.wibar({
     position = "top",
     bg = beautiful.bg,
     fg = beautiful.pri,
-    height = dpi(50),
+    height = dpi(40),
     screen = s
   })
 
@@ -60,11 +64,14 @@ awful.screen.connect_for_each_screen(function(s)
   wibar:setup {
     layout = wibox.layout.align.horizontal,
     { -- Left: buscador
-      oth.search,
+      {
+        oth.search,
+        halign = "left",
+        valign = "center",
+        widget = wibox.container.place,
+      },
       left = dpi(5),
       right = dpi(5),
-      top = dpi(10),
-      bottom = dpi(10),
       widget = wibox.container.margin,
     },
     { -- Middle: tag activa + aplicaciones
@@ -77,25 +84,27 @@ awful.screen.connect_for_each_screen(function(s)
         },
         bg = beautiful.bg2,
         shape = help.rrect(beautiful.br),
-        widget = wibox.container.background
+        forced_height = CHIP,
+        widget = wibox.container.background,
       },
-      top = dpi(5),
-      bottom = dpi(5),
-      left = dpi(5),
-      right = dpi(5),
-      widget = wibox.container.margin,
+      halign = "center",
+      valign = "center",
+      widget = wibox.container.place,
     },
     { -- Right: captura + indicadores + hora
       {
-        opt,
-        sys,
-        spacing = dpi(10),
-        layout = wibox.layout.fixed.horizontal,
+        {
+          opt,
+          indicators,
+          spacing = dpi(10),
+          layout = wibox.layout.fixed.horizontal,
+        },
+        halign = "right",
+        valign = "center",
+        widget = wibox.container.place,
       },
-      top = dpi(5),
       left = dpi(5),
       right = dpi(5),
-      bottom = dpi(5),
       widget = wibox.container.margin,
     },
   }

@@ -1,22 +1,35 @@
-return function(on, cmd_on, off, cmd_off, a)
+-- `h` (opcional) fija la altura del botón. Sin él, el botón usa el margen
+-- `a` por los cuatro lados y crece con el icono.
+return function(on, cmd_on, off, cmd_off, a, h)
   a = a or 15
 
-  local wid = wibox.widget {
+  local inner = {
     {
-      {
-        id = "wid",
-        widget = wibox.widget.textbox,
-        font = beautiful.icofont,
-        markup = on,
-        halign = "center",
-        align = 'center',
-      },
-      widget = wibox.container.margin,
-      margins = dpi(a),
+      id = "wid",
+      widget = wibox.widget.textbox,
+      font = beautiful.icofont,
+      markup = on,
+      halign = "center",
+      valign = "center",
     },
+    widget = wibox.container.margin,
+  }
+
+  if h then
+    -- Altura fija: el margen sólo aporta el relleno horizontal y el
+    -- glifo se centra verticalmente dentro del botón.
+    inner.left = dpi(a)
+    inner.right = dpi(a)
+  else
+    inner.margins = dpi(a)
+  end
+
+  local wid = wibox.widget {
+    inner,
     fg = beautiful.pri,
     bg = (beautiful.fg or beautiful.fg_normal)..'0d',
     shape = help.rrect(beautiful.br),
+    forced_height = h,
     widget = wibox.container.background,
   }
 

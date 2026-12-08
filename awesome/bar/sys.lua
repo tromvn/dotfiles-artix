@@ -3,30 +3,36 @@ local M = {}
 -- Wifi
 M.net = wibox.widget {
   font = beautiful.icofont,
-  align = 'center',
+  halign = 'center',
+  valign = 'center',
   widget = wibox.widget.textbox,
 }
 
 -- Volume
 M.vol = wibox.widget {
   font = beautiful.icofont,
-  align = 'center',
+  halign = 'center',
+  valign = 'center',
   widget = wibox.widget.textbox,
 }
 
 -- Bluethooth
 M.blu = wibox.widget {
   font = beautiful.icofont,
-  align = 'center',
+  halign = 'center',
+  valign = 'center',
   widget = wibox.widget.textbox,
 }
 
 -- Clock
+-- Una sola línea: a 24h ("%H:%M"). El formato de dos líneas ("%I\n%M")
+-- necesita 44px y no cabía en la barra de 50px, por lo que los minutos
+-- quedaban recortados.
 M.clock = wibox.widget {
   font = beautiful.barfont,
-  format="%I\n%M",
-  refresh=1,
-  align = 'center',
+  format = "%H:%M",
+  refresh = 1,
+  halign = 'center',
   valign = 'center',
   widget = wibox.widget.textclock
 }
