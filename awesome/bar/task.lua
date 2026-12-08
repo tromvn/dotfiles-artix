@@ -16,18 +16,12 @@ return function(s)
       filter   = awful.widget.tasklist.filter.currenttags,
       buttons  = tasklist_buttons,
       layout   = {
-        layout  = wibox.layout.fixed.vertical
+        layout  = wibox.layout.fixed.horizontal
       },
       style = {
         shape = help.rrect(1),
       },
       widget_template = {
-        {
-          wibox.widget.base.make_widget(),
-          forced_width = dpi(4),
-          id = 'background_role',
-          widget = wibox.container.background,
-        },
         {
           {
             id = 'clienticon',
@@ -36,11 +30,17 @@ return function(s)
           margins = dpi(7),
           widget = wibox.container.margin
         },
+        {
+          wibox.widget.base.make_widget(),
+          forced_height = dpi(4),
+          id = 'background_role',
+          widget = wibox.container.background,
+        },
         nil,
         create_callback = function(self, c, _, _)
           self:get_children_by_id('clienticon')[1].client = c
         end,
-        layout = wibox.layout.align.horizontal,
+        layout = wibox.layout.align.vertical,
       },
     }
   }

@@ -27,7 +27,7 @@ Instala los paquetes base con pacman:
 ```bash
 sudo pacman -S awesome greetd elogind pipewire pipewire-pulse wireplumber \
   bluez bluez-utils networkmanager brightnessctl pulsemixer \
-  maim satty flameshot redshift picom rofi xsettingsd \
+  maim satty redshift picom rofi xsettingsd xclip \
   kitty mpd mpDris2
 ```
 
@@ -174,18 +174,32 @@ for z in /sys/class/thermal/thermal_zone*/temp; do echo "$z: $(cat $z)"; done
 
 Compara los valores con la salida de `sensors` (busca `coretemp`) y ajusta la ruta en `awesome/signals.lua` si es necesario.
 
-**Capturas de pantalla:** flameshot v14 (Qt6) tiene un bug conocido que hace timeout indefinido en X11 sin compositor ([issue en GitHub](https://github.com/flameshot-org/flameshot/issues/4639)). Esta config usa `maim + satty` como alternativa (atajo `Print`). El script antiguo con flameshot se dejó en `awesome/utilities/screensht` por si el bug se resuelve en el futuro y prefieres volver a él.
+**Capturas de pantalla:** se usa `maim + satty` (atajo `Print`; `Shift+Print` copia al portapapeles con `xclip`). La captura interactiva se abre con `maim -s -m 10 -f png | satty --filename=-`, tanto desde el atajo como desde el botón de la wibar. Flameshot v14 (Qt6) tiene un bug conocido que hace timeout indefinido en X11 sin compositor ([issue en GitHub](https://github.com/flameshot-org/flameshot/issues/4639)), por lo que se descartó del autostart. El script `awesome/utilities/screensht` (autor original) se conserva como utilidad independiente por si prefieres volver a él.
+
+## Wibar
+
+Barra horizontal anclada arriba (`position = "top"`, 50px de alto), repartida en tres secciones:
+
+| Sección | Contenido |
+|---|---|
+| Izquierda | Buscador (rofi) |
+| Centro | Tag activa + iconos de las ventanas abiertas |
+| Derecha | Botón de captura · wifi · bluetooth · volumen · hora |
+
+Se oculta con `Super + Ctrl + b` (cada pantalla expone su wibar como `screen.mywibox`).
 
 ## Atajos de teclado
 
 | Tecla | Acción |
 |---|---|
 | `Print` | Captura de pantalla (maim + satty) |
+| `Shift + Print` | Copiar captura al portapapeles |
 | `Super + Return` | Terminal |
 | `Super + r` | Rofi (launcher) |
 | `Super + d` | Abrir/cerrar dashboard |
 | `Super + q` | Cerrar ventana enfocada |
 | `Super + Ctrl + q` | Cerrar sesión de awesome |
+| `Super + Ctrl + b` | Mostrar/ocultar wibar |
 | `Alt + Tab` | Cambiar entre ventanas |
 | `Super + [1-8]` | Ir a la tag N |
 | `Super + Shift + [1-8]` | Mover ventana a la tag N |
@@ -253,7 +267,6 @@ Herramientas útiles para debuggear:
 - [ ] Dashboard debe abrirse en el monitor donde está el cursor/tag activa, no siempre en el monitor externo
 - [ ] Diagnosticar por qué el indicador de bluetooth en la wibar no aparece por defecto al iniciar sesión
 - [ ] Diagnosticar por qué el slider de volumen no se actualiza al usar las teclas de atajo
-- [ ] Reposicionar wibar arriba con nuevo orden de widgets (buscador → tag activa → aplicaciones → captura → indicadores → hora)
 - [ ] Formato de hora a 24h
 - [ ] Arreglar Ranger en el menú del escritorio
 - [ ] Agregar Impala (TUI de wifi) y un TUI de gestión de bluetooth al menú

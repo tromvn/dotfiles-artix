@@ -4,7 +4,7 @@ local M = {}
 -- Separator
 M.sep = wibox.widget {
   {
-    forced_height = dpi(2),
+    forced_width = dpi(2),
     shape = gears.shape.line,
     widget = wibox.widget.separator
   },
@@ -26,6 +26,6 @@ M.search = btn('', c'rofi -show drun', _, _, 10)
 -- end
 
 -- M.col = btn('', c'sleep 0.1s; /usr/local/bin/pluck', _, _, 10)
-M.scr = btn('', c'flameshot gui', _, _, 10)
+M.scr = btn('', c'maim -s -m 10 -f png | satty --filename=-', _, _, 10)
 
 return M

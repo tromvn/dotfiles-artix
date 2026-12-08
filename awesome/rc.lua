@@ -69,14 +69,21 @@ screen.connect_signal("request::desktop_decoration", function(s)
             awful.tag({ "5", "6", "7", "8" }, s, awful.layout.layouts[1])
         end
     end
+
+    -- Ancho de la ventana maestra al cambiar de tag
+    awful.tag.attached_connect_signal(s, "property::selected", function(t)
+        if #t:clients() > 0 then
+            t.master_width_factor = 0.55
+        end
+    end)
 end)
 
 -- Autostart
 awful.spawn.with_shell('redshift -x && redshift -O 4000K')
-awful.spawn.with_shell('killall flameshot; flameshot')
 awful.spawn.with_shell('killall xsettingsd; xsettingsd &')
 awful.spawn.with_shell('killall mpDris2; mpDris2 &')
 awful.spawn.with_shell('mpd &')
+awful.spawn.with_shell('killall picom; sleep 0.5 && picom --backend glx --vsync &')
 
 -- Garbage Collection
 collectgarbage("incremental", 110, 1000)

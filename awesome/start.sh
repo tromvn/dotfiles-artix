@@ -3,5 +3,5 @@ setxkbmap latam
 pipewire &
 pipewire-pulse &
 wireplumber &
-nm-applet &
+blueman-applet &
 exec awesome

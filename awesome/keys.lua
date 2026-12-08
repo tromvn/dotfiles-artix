@@ -31,20 +31,23 @@ keys.globalkeys = gears.table.join(
     awful.key({ mod }, 'd', function() dashboard.toggle() end, { description = "toggle dashboard", group = "app" }),
 
     -- Applications
-    awful.key({ mod }, 'Return', function() awful.util.spawn('kitty') end,
+    awful.key({ mod }, 'Return', function() awful.spawn('kitty') end,
         { description = "open terminal", group = "app" }),
-    awful.key({ mod }, 'space', function() awful.util.spawn('rofi -show drun') end,
+    awful.key({ mod }, 'space', function() awful.spawn('rofi -show drun') end,
         { description = "open app launcher", group = "app" }),
-    awful.key({ mod }, 'b', function() awful.util.spawn('librewolf') end, { description = "open browser", group = "app" }),
-    awful.key({ mod }, 'f', function() awful.util.spawn('thunar') end,
+    awful.key({ mod }, 'b', function() awful.spawn('librewolf') end, { description = "open browser", group = "app" }),
+    awful.key({ mod }, 'f', function() awful.spawn('thunar') end,
         { description = "open file manager", group = "app" }),
-    awful.key({ mod }, 'e', function() awful.util.spawn('mousepad') end,
+    awful.key({ mod }, 'e', function() awful.spawn('mousepad') end,
         { description = "open text editor", group = "app" }),
-    awful.key({ mod, shift }, 'e', function() awful.util.spawn(os.getenv('HOME') .. '/.local/bin/zed') end,
+    awful.key({ mod, shift }, 'e', function() awful.spawn(os.getenv('HOME') .. '/.local/bin/zed') end,
         { description = "open code editor", group = "app" }),
 
     -- Screenshots
     awful.key({}, 'Print', function() awful.spawn.with_shell('maim -s -m 10 -f png | satty --filename=-') end,
+        { description = "screenshot", group = "hotkeys" }),
+
+    awful.key({ shift }, 'Print', function() awful.spawn.with_shell('maim -s -u | xclip -selection clipboard -t image/png') end,
         { description = "screenshot", group = "hotkeys" }),
 
     -- Hardware

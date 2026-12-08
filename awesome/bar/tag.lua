@@ -8,8 +8,8 @@ return function(s)
         align = 'center',
         widget = wibox.widget.textbox,
       },
-      top = dpi(10),
-      bottom = dpi(10),
+      top = dpi(5),
+      bottom = dpi(5),
       left = dpi(15),
       right = dpi(15),
       widget = wibox.container.margin

@@ -76,7 +76,7 @@ function _misc.prompt(action, textbox, prompt, callback)
 			done_callback = callback,
 			exe_callback = awful.spawn,
 			completion_callback = awful.completion.shell,
-			history_path = awful.util.get_cache_dir() .. "/history",
+			history_path = gears.filesystem.get_cache_dir() .. "/history",
 		})
 	elseif action == "web_search" then
 		awful.prompt.run({
@@ -84,7 +84,7 @@ function _misc.prompt(action, textbox, prompt, callback)
 			-- prompt       = '<b>Web search: </b>',
 			textbox = textbox,
 			font = (beautiful.font_name and beautiful.font_name .. "Regular 12") or beautiful.font,
-			history_path = awful.util.get_cache_dir() .. "/history_web",
+			history_path = gears.filesystem.get_cache_dir() .. "/history_web",
 			done_callback = callback,
 			exe_callback = function(input)
 				if not input or #input == 0 then
